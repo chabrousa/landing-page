@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chabrousa</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Favicon using the Chatver portrait artwork -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Signature deep teal to cyan gradient */
+        .hero-gradient-card {
+            background: linear-gradient(135deg, #0B5872 0%, #1496B1 54%, #1AB8D8 100%);
+        }
+
+        /* =========================================================
+           3D HARDWARE SMARTPHONE CHASSIS & PERSPECTIVE PHYSICS
+           ========================================================= */
+        .phone-stage {
+            perspective: 1350px;
+            perspective-origin: 50% 45%;
+        }
+
+        @keyframes subtleFloat3D {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+
+        .phone-float-wrapper {
+            animation: subtleFloat3D 6s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+
+        .phone-stage:hover .phone-float-wrapper {
+            animation-play-state: paused;
+        }
+
+        .phone-3d-rig {
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateY(-15deg) rotateX(6deg) rotateZ(-2deg);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .phone-ground-shadow {
+            position: absolute;
+            bottom: -26px;
+            left: 12%;
+            width: 78%;
+            height: 28px;
+            background: radial-gradient(ellipse at center, rgba(6, 38, 50, 0.55) 0%, rgba(6, 38, 50, 0) 72%);
+            filter: blur(8px);
+            transform: translateZ(-36px) rotateX(80deg);
+            pointer-events: none;
+        }
+
+        .phone-backplate {
+            position: absolute;
+            inset: 0;
+            border-radius: 44px;
+            background: linear-gradient(145deg, #0B1324 0%, #1E293B 50%, #090F1D 100%);
+            transform: translateZ(-16px);
+            box-shadow: -14px 24px 44px rgba(5, 34, 46, 0.48);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            backface-visibility: hidden;
+        }
+
+        /* Subtle metal strata make the depth read as one continuous chassis. */
+        .phone-mid-layer-1,
+        .phone-mid-layer-2,
+        .phone-mid-layer-3 {
+            position: absolute;
+            inset: 0;
+            border-radius: 44px;
+            pointer-events: none;
+            backface-visibility: hidden;
+        }
+
+        .phone-mid-layer-1 {
+            background: linear-gradient(145deg, #263548 0%, #101827 100%);
+            transform: translateZ(-12px);
+        }
+
+        .phone-mid-layer-2 {
+            background: linear-gradient(145deg, #1E293B 0%, #0B1220 100%);
+            transform: translateZ(-8px);
+        }
+
+        .phone-mid-layer-3 {
+            background: linear-gradient(145deg, #334155 0%, #111827 100%);
+            transform: translateZ(-4px);
+        }
+
+        /* Each rail is a true 16px-wide face joining the front and back planes. */
+        .phone-side-left {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 16px;
+            border-radius: 8px 0 0 8px;
+            background: linear-gradient(180deg, #CBD5E1 0%, #64748B 18%, #334155 50%, #64748B 82%, #CBD5E1 100%);
+            border-left: 1px solid rgba(255, 255, 255, 0.45);
+            border-right: 1px solid rgba(15, 23, 42, 0.8);
+            transform-origin: left center;
+            transform: rotateY(90deg);
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+
+        .phone-side-right {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 16px;
+            border-radius: 0 8px 8px 0;
+            background: linear-gradient(180deg, #94A3B8 0%, #475569 25%, #1E293B 55%, #334155 82%, #64748B 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.25);
+            transform-origin: right center;
+            transform: rotateY(-90deg);
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+
+        .phone-side-top {
+            position: absolute;
+            top: 0;
+            left: 36px;
+            right: 36px;
+            height: 16px;
+            background: linear-gradient(90deg, #94A3B8 0%, #475569 20%, #1E293B 50%, #475569 80%, #94A3B8 100%);
+            transform-origin: top center;
+            transform: rotateX(-90deg);
+            backface-visibility: hidden;
+        }
+
+        .phone-side-bottom {
+            position: absolute;
+            left: 36px;
+            right: 36px;
+            bottom: 0;
+            height: 16px;
+            background: linear-gradient(90deg, #64748B 0%, #334155 20%, #475569 50%, #334155 80%, #64748B 100%);
+            transform-origin: bottom center;
+            transform: rotateX(90deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            backface-visibility: hidden;
+        }
+
+        /* Keep the chassis depth behind the glass; omit detached metal rails. */
+        .phone-side-left,
+        .phone-side-right,
+        .phone-side-top,
+        .phone-side-bottom {
+            display: none !important;
+        }
+
+        .hw-btn-3d {
+            position: absolute;
+            width: 7px;
+            background: linear-gradient(180deg, #CBD5E1 0%, #64748B 50%, #334155 100%);
+            border-radius: 3px;
+            transform: translateZ(3px);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        .phone-device {
+            position: relative;
+            background: linear-gradient(145deg, #1E293B 0%, #090D16 100%);
+            border-radius: 44px;
+            padding: 10px;
+            box-shadow:
+                inset 0 0 0 1.5px rgba(255, 255, 255, 0.24),
+                inset 0 0 0 3px rgba(15, 23, 42, 0.9),
+                0 0 0 1px rgba(148, 163, 184, 0.35);
+            transform-style: preserve-3d;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+
+        .phone-viewport {
+            border-radius: 34px;
+            overflow: hidden;
+            background-color: #1AB8D8;
+            position: relative;
+            transform: translateZ(1px);
+        }
+
+        .phone-sheen {
+            background: radial-gradient(
+                circle at var(--glare-x, 28%) var(--glare-y, 22%),
+                rgba(255, 255, 255, 0.28) 0%,
+                rgba(255, 255, 255, 0.08) 32%,
+                rgba(255, 255, 255, 0) 65%
+            );
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .phone-screen {
+            transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .phone-screen.screen-hidden {
+            opacity: 0;
+            transform: translateY(8px) scale(0.985);
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-900 bg-white selection:bg-[#0B566F] selection:text-white">
+
+    <!-- =========================================================
+         SHARED SVG DEFINITIONS (Chatver Portrait & Hebrew Wordmark)
+         ========================================================= -->
+    <svg class="hidden" aria-hidden="true">
+        <defs>
+            <symbol id="chatver-portrait" viewBox="0 0 260 280">
+                <!-- Shtreimel Shaggy Fur Hat Outer Silhouette -->
+                <path d="M52,168 C22,162 8,144 12,124 C2,117 5,98 16,89 C8,80 14,63 28,57 C24,45 34,31 50,28 C51,17 65,7 81,8 C86,-2 104,-7 117,-1 C124,-10 144,-11 154,-3 C164,-11 185,-8 192,3 C205,-1 223,7 226,20 C239,20 251,33 248,47 C259,53 264,68 256,80 C267,89 265,106 255,116 C260,133 247,155 224,162 Z"
+                      fill="#FFFFFF" stroke="#111111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Shtreimel Cyan Fur Fill -->
+                <path d="M38,145 C27,127 31,92 53,71 C77,49 128,36 180,43 C221,49 243,75 240,107 C239,125 230,139 218,146 C179,126 83,126 38,145 Z"
+                      fill="#1CB8D6"/>
+
+                <!-- White Fur Highlight Strokes -->
+                <path d="M50,62 C78,45 120,39 152,46" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M167,32 C196,34 221,48 234,70" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M36,108 C46,81 71,66 103,63" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+                <path d="M123,60 C159,57 198,68 224,94" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M68,95 C100,84 144,84 177,95" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M188,80 C209,87 224,101 230,118" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M52,126 C78,116 112,113 142,116" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+
+                <!-- Black Ink Fur Texture Tufts -->
+                <path d="M88,16 C92,24 93,31 92,38" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M131,9 C134,17 134,26 131,34" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M173,12 C174,20 173,29 169,37" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M211,24 C209,33 206,41 201,49" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M41,49 C46,55 50,61 53,68" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M23,86 C30,89 37,92 43,96" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M243,58 C237,63 232,68 225,71" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M248,96 C241,99 235,102 229,104" fill="none" stroke="#111111" stroke-width="4.2" stroke-linecap="round"/>
+
+                <!-- Solid Black Inner Underside Brim -->
+                <path d="M36,166 C25,149 42,121 95,113 C152,104 214,114 235,139 C244,150 239,166 223,171 C198,150 79,148 36,166 Z"
+                      fill="#111111" stroke="#111111" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M78,134 C120,125 170,127 202,138" fill="none" stroke="#1CB8D6" stroke-width="3.8" stroke-linecap="round"/>
+
+                <!-- Face Contour -->
+                <path d="M79,149 C112,138 166,138 194,151 L194,196 C194,234 169,262 138,262 C107,262 82,234 82,196 Z"
+                      fill="#FFFFFF" stroke="#111111" stroke-width="5.8" stroke-linejoin="round"/>
+
+                <!-- Ears -->
+                <path d="M81,180 C65,177 61,195 72,205 C76,208 82,206 83,205" fill="#FFFFFF" stroke="#111111" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M194,179 C208,176 212,194 201,203 C197,206 194,204 193,203" fill="#FFFFFF" stroke="#111111" stroke-width="5.5" stroke-linecap="round"/>
+
+                <!-- Cyan Beard -->
+                <path d="M82,191 C85,209 93,220 107,221 C114,212 127,207 138,207 C149,207 162,212 169,221 C182,219 190,208 193,190 C197,212 192,237 178,254 C168,265 158,271 150,274 L141,268 L135,275 L125,270 L117,274 C108,270 101,263 96,254 C83,237 79,213 82,191 Z"
+                      fill="#1CB8D6" stroke="#111111" stroke-width="5.5" stroke-linejoin="round"/>
+                <path d="M99,239 C102,246 106,251 111,255" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round"/>
+                <path d="M176,238 C173,245 169,250 164,254" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round"/>
+
+                <!-- Curly Payot -->
+                <path d="M79,153 C71,167 82,181 76,197 C71,211 81,223 75,237 C71,246 75,254 79,258"
+                      fill="none" stroke="#1CB8D6" stroke-width="10" stroke-linecap="round"/>
+                <path d="M79,153 C71,167 82,181 76,197 C71,211 81,223 75,237 C71,246 75,254 79,258"
+                      fill="none" stroke="#111111" stroke-width="6.2" stroke-linecap="round"/>
+
+                <path d="M195,152 C204,166 194,180 201,196 C208,210 199,222 206,236 C210,245 206,253 202,257"
+                      fill="none" stroke="#1CB8D6" stroke-width="10" stroke-linecap="round"/>
+                <path d="M195,152 C204,166 194,180 201,196 C208,210 199,222 206,236 C210,245 206,253 202,257"
+                      fill="none" stroke="#111111" stroke-width="6.2" stroke-linecap="round"/>
+
+                <!-- Eyebrows, Eyes & Glasses -->
+                <path d="M97,162 C106,158 116,158 124,161" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+                <path d="M151,161 C159,158 169,158 176,161" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="113" cy="180" rx="4.4" ry="5.5" fill="#111111"/>
+                <ellipse cx="163" cy="179" rx="4.4" ry="5.5" fill="#111111"/>
+
+                <rect x="93" y="169" width="36" height="22" rx="4.8" fill="none" stroke="#111111" stroke-width="4.6"/>
+                <rect x="145" y="168" width="36" height="22" rx="4.8" fill="none" stroke="#111111" stroke-width="4.6"/>
+                <path d="M129,179 Q137,175.5 145,179" fill="none" stroke="#111111" stroke-width="4.6" stroke-linecap="round"/>
+                <path d="M81,177 L93,179" fill="none" stroke="#111111" stroke-width="4.2"/>
+                <path d="M181,177 L194,176" fill="none" stroke="#111111" stroke-width="4.2"/>
+
+                <!-- Nose & Smile -->
+                <path d="M138,179 C140,187 144,195 142,201 C141,205 134,206 130,204" fill="none" stroke="#111111" stroke-width="4.6" stroke-linecap="round"/>
+                <path d="M120,222 C130,230 146,230 156,222" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+                <path d="M132,236 Q138,239 144,236" fill="none" stroke="#1CB8D6" stroke-width="4.5" stroke-linecap="round"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- =========================================================
+         1. TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header class="w-full bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+
+            <!-- Left: Chatver Portrait Icon + Hebrew Wordmark -->
+            <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    <svg class="w-full h-full" aria-label="Chatver Portrait Brand Icon">
+                        <image href="icon.svg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+                    </svg>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <svg viewBox="8 6 130 30" class="h-7 sm:h-8 w-auto" aria-label="חברותא">
+                        <use href="#hebrew-wordmark-chavruta" />
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Center: Minimal Navigation Links -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-600">
+                <a href="#inicio" class="text-gray-900 font-semibold hover:text-[#0B566F] transition-colors" data-i18n="navHome">Início</a>
+                <a href="#plataformas" class="hover:text-[#0B566F] transition-colors" data-i18n="navPlatforms">Plataformas</a>
+                <a href="#aviso" class="hover:text-[#0B566F] transition-colors" data-i18n="navNotify">Receber aviso</a>
+            </nav>
+            <!-- Right: English-only CTA -->
+            <div class="flex items-center">
+                <a
+                    href="#aviso"
+                    data-i18n="headerCta"
+                    class="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#0B566F] hover:bg-[#09465B] transition-colors shadow-2xs">
+                    Avise-me no lançamento
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN CONTENT CONTAINER
+         ========================================================= -->
+    <main id="inicio" class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-12 space-y-6">
+
+        <!-- =====================================================
+             2. MAIN HERO GRADIENT CARD + 3D SMARTPHONE MOCKUP
+             ===================================================== -->
+        <section id="plataformas" class="hero-gradient-card rounded-[24px] px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-12 text-white shadow-[0_12px_32px_rgba(11,88,114,0.16)] overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+
+                <!-- LEFT COLUMN: Eyebrow, Headline, Subtitle, CTAs & Platform Availability -->
+                <div class="lg:col-span-7 space-y-5">
+
+                    <!-- Eyebrow -->
+                    <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-white/90">
+                        <span data-i18n="eyebrow">Chabrousa: Seu espaço virtual de estudos judaicos</span>
+                    </div>
+
+                    <!-- Headline -->
+                    <h1 data-i18n="heroTitle" class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] leading-[1.14] text-white">
+                        Aprofunde seu conhecimento da Torá no celular e na web em breve
+                    </h1>
+
+                    <!-- Subtitle -->
+                    <p data-i18n="heroSubtitle" class="text-sm sm:text-base lg:text-[17px] text-white/90 leading-[1.6] max-w-2xl">
+                        Estamos finalizando a experiência completa de <strong>shiurim diários</strong>, raciocínio talmúdico estruturado, Halachá prática e Hashkafá. O aplicativo estará disponível em breve para <strong>Android</strong>, <strong>iOS</strong> e <strong>Web</strong>.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a
+                            href="#aviso"
+                            class="inline-flex items-center gap-2.5 bg-white hover:bg-gray-50 text-[#0B566F] font-semibold text-sm px-5 py-3 rounded-lg shadow-xs transition-all">
+                            <svg class="w-4 h-4 text-[#0B566F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                            <span data-i18n="btnNotify">Quero ser avisado</span>
+                        </a>
+                    </div>
+
+                    <!-- Divider Line -->
+                    <div class="border-t border-white/20 pt-5">
+                        <!-- 3 Platform Availability Items (Android, iOS, Web) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+
+                            <!-- Android -->
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4483-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993 0 .5511-.4483.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white leading-tight">Android</div>
+                                    <div data-i18n="platAndroidSub" class="text-xs text-white/80 mt-0.5">Em breve • Google Play</div>
+                                </div>
+                            </div>
+
+                            <!-- iOS -->
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white leading-tight">iOS</div>
+                                    <div data-i18n="platIosSub" class="text-xs text-white/80 mt-0.5">Em breve • App Store</div>
+                                </div>
+                            </div>
+
+                            <!-- Web -->
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <line x1="2" y1="12" x2="22" y2="12"/>
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white leading-tight">Web</div>
+                                    <div data-i18n="platWebSub" class="text-xs text-white/80 mt-0.5">Em breve • Navegador</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Dynamic 3D Extruded Smartphone Mockup -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center py-3 sm:py-4">
+
+                    <div id="phone-stage" class="phone-stage py-2">
+                        <div class="phone-float-wrapper">
+                            <div id="phone-3d-rig" class="phone-3d-rig w-[274px] sm:w-[290px] h-[562px] sm:h-[588px] select-none">
+
+                                <!-- Grounded 3D Contact Shadow -->
+                                <div class="phone-ground-shadow"></div>
+
+                                <!-- Extruded Chassis Layers -->
+                                <div class="phone-backplate"></div>
+                                <div class="phone-mid-layer-1"></div>
+                                <div class="phone-mid-layer-2"></div>
+                                <div class="phone-mid-layer-3"></div>
+                                <!-- Front Bezel & Screen -->
+                                <div class="phone-device w-full h-full">
+                                    <div class="phone-viewport w-full h-full flex flex-col bg-white text-gray-950 overflow-hidden">
+    <div id="phone-sheen" class="phone-sheen absolute inset-0 z-30 pointer-events-none"></div>
+
+    <!-- App header -->
+    <header class="h-[52px] shrink-0 px-4 flex items-center justify-between border-b border-gray-200 bg-white">
+        <div class="w-8 h-8 rounded-full overflow-hidden bg-[#18B7D2] flex items-center justify-center">
+            <img src="icon.svg" alt="Chavruta" class="w-full h-full object-contain">
+        </div>
+        <div class="flex items-center gap-1.5">
+            <div class="h-8 w-[104px] rounded-lg border border-gray-200 bg-gray-50 flex items-center gap-2 px-2 text-[9px] text-gray-500">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+                <span>Search</span>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-[#075B7B] text-white flex items-center justify-center">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home feed -->
+    <main class="flex-1 min-h-0 overflow-hidden px-4 pt-4 pb-2">
+        <section class="rounded-[15px] p-3.5 text-white hero-gradient-card">
+            <p class="text-[8px] font-semibold mb-2">♧ Your virtual space for Jewish study</p>
+            <h3 class="text-[13px] font-bold leading-[1.18] mb-2">Deepen your Torah knowledge through daily shiurim with dedicated mentors and study partners</h3>
+            <p class="text-[9px] leading-[1.35] text-white/90 mb-3">Explore structured Talmudic reasoning, accessible anytime, anywhere, with absolute clarity.</p>
+            <div class="h-9 rounded-lg bg-white text-[#075B7B] flex items-center justify-center gap-2 text-[10px] font-bold mb-2">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 10 14l-1.5-4"/></svg>
+                Explore Shiurim
+            </div>
+            <div class="h-9 rounded-lg bg-[#075B7B] text-white flex items-center justify-center gap-2 text-[10px] font-bold">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 18h.01M9.1 9a3 3 0 1 1 5.8 1c-.9 1-2.9 1.4-2.9 3.5"/><circle cx="12" cy="12" r="9"/></svg>
+                Ask a question
+            </div>
+        </section>
+
+        <div class="flex items-center justify-between mt-4 mb-2">
+            <h3 class="text-[12px] font-bold tracking-tight">What's new for you</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <article class="min-w-0 rounded-xl border border-gray-200 p-2 bg-white">
+                <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=480&auto=format&fit=crop&q=80" alt="Jewish study library" class="w-full h-[78px] object-cover rounded-md">
+                <div class="flex items-center gap-1 mt-2">
+                    <div class="w-4 h-4 rounded-sm bg-[#E7F4F7] text-[#075B7B] flex items-center justify-center text-[9px]">✡</div>
+                    <span class="text-[8px] font-medium truncate">Rabbi Roi Feldman</span>
+                </div>
+                <h4 class="text-[9px] font-bold leading-[1.2] mt-1">What Talmudic Debate Teaches Us About Disagreeing Well</h4>
+                <p class="text-[8px] leading-[1.35] text-gray-500 mt-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus aliquam ex tincidunt eros dapibus posuere...</p>
+                <div class="text-[8px] text-[#075B7B] font-semibold mt-2">★ 5.0 (32) &nbsp; Well reviewed</div>
+            </article>
+            <article class="min-w-0 rounded-xl border border-gray-200 p-2 bg-white">
+                <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=480&auto=format&fit=crop&q=80" alt="Jewish study library" class="w-full h-[78px] object-cover rounded-md">
+                <div class="flex items-center gap-1 mt-2">
+                    <div class="w-4 h-4 rounded-sm bg-[#E7F4F7] text-[#075B7B] flex items-center justify-center text-[9px]">✡</div>
+                    <span class="text-[8px] font-medium truncate">Rabbi Roi Feldman</span>
+                </div>
+                <h4 class="text-[9px] font-bold leading-[1.2] mt-1">What Talmudic Debate Teaches Us About Disagreeing Well</h4>
+                <p class="text-[8px] leading-[1.35] text-gray-500 mt-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus aliquam ex tincidunt eros dapibus posuere...</p>
+                <div class="text-[8px] text-[#075B7B] font-semibold mt-2">★ 5.0 (32) &nbsp; Well reviewed</div>
+            </article>
+        </div>
+    </main>
+
+    <!-- Fixed app navigation -->
+    <nav class="shrink-0 border-t border-gray-200 bg-white grid grid-cols-5 items-center px-1 text-[#526B78] pb-2 pt-2">
+        <div class="flex flex-col items-center gap-1 text-[#075B7B]"><span class="w-8 h-8 rounded-lg bg-[#075B7B] text-white flex items-center justify-center"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></span><span class="text-[8px] font-semibold">Home</span></div>
+        <div class="flex flex-col items-center gap-1"><span class="h-8 flex items-center"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5c3-1.2 5.7-.8 8 1v14c-2.3-1.8-5-2.2-8-1Z"/><path d="M20 5.5c-3-1.2-5.7-.8-8 1v14c2.3-1.8 5-2.2 8-1Z"/></svg></span><span class="text-[8px]">Catalog</span></div>
+        <div class="flex flex-col items-center gap-1"><span class="h-8 flex items-center"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9 9 0 0 1-3.8-.9L3 21l1.7-4.8a8.2 8.2 0 1 1 16.3-4.7Z"/></svg></span><span class="text-[8px]">Questions</span></div>
+        <div class="flex flex-col items-center gap-1"><span class="h-8 flex items-center text-[13px]">✦</span><span class="text-[8px]">News</span></div>
+        <div class="flex flex-col items-center gap-1"><span class="h-8 flex items-center"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg></span><span class="text-[8px]">Donations</span></div>
+    </nav>
+</div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =====================================================
+             3. EMAIL-ONLY NEWSLETTER BANNER CARD
+             ===================================================== -->
+        <section id="aviso" class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+
+                <!-- Left Side: Circular Cyan-Teal Badge with Chatver Portrait + Copy -->
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-[#16A7C6] flex items-center justify-center flex-shrink-0 p-1.5">
+                        <svg class="w-full h-full" aria-label="Chatver Portrait Badge">
+                            <image href="icon.svg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 data-i18n="bannerTitle" class="text-base sm:text-lg font-bold text-gray-900">
+                            Quer saber quando lançarmos para Android, iOS e Web?
+                        </h2>
+                        <p data-i18n="bannerSubtitle" class="text-sm text-gray-500 mt-0.5">
+                            Cadastre seu e-mail para receber o aviso assim que o aplicativo estiver disponível.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Side: Email-Only Form -->
+                <form id="newsletter-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto" novalidate>
+                    <label for="waitlist-email" class="sr-only">E-mail</label>
+                    <input
+                        id="waitlist-email"
+                        type="email"
+                        required
+                        placeholder="your@email.com"
+                        class="w-full sm:w-64 px-4 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#0B566F] focus:ring-2 focus:ring-[#0B566F]/15 transition-all"
+                    />
+                    <button
+                        type="submit"
+                        data-i18n="bannerBtn"
+                        class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#0B566F] hover:bg-[#09465B] transition-colors cursor-pointer whitespace-nowrap">
+                        Notificar-me
+                    </button>
+                </form>
+
+            </div>
+
+            <!-- Feedback Message -->
+            <div id="newsletter-feedback" class="hidden mt-4 pt-3.5 border-t border-gray-100 text-sm font-medium text-[#0B566F]"></div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         4. FOOTER
+         ========================================================= -->
+    <footer class="border-t border-gray-200 mt-10 bg-gray-50/60">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+            <div class="flex items-center gap-2.5">
+                <svg class="w-6 h-6">
+                    <image href="icon.svg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+                </svg>
+                <span class="font-semibold text-gray-800">Chabrousa</span>
+                <span>•</span>
+                <span data-i18n="footerTag">Em breve para Android, iOS e Web.</span>
+            </div>
+            <p>© <span id="current-year"></span> Chabrousa. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         INTERACTIVE SCRIPT (3D Phone Tilt, Screens, Newsletter & i18n)
+         ========================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            // 1. 3D Phone Tilt
+            const phoneStage = document.getElementById('phone-stage');
+            const phone3dRig = document.getElementById('phone-3d-rig');
+            const phoneSheen = document.getElementById('phone-sheen');
+            const REST_ROTATE_Y = -15;
+            const REST_ROTATE_X = 6;
+            const REST_ROTATE_Z = -2;
+
+            phoneStage.addEventListener('mousemove', (e) => {
+                const rect = phoneStage.getBoundingClientRect();
+                const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+                phone3dRig.style.transform =
+                    `rotateY(${(REST_ROTATE_Y + normX * 5).toFixed(2)}deg) rotateX(${(REST_ROTATE_X - normY * 4).toFixed(2)}deg) rotateZ(${REST_ROTATE_Z}deg)`;
+                phoneSheen.style.setProperty('--glare-x', `${(50 + normX * 25).toFixed(1)}%`);
+                phoneSheen.style.setProperty('--glare-y', `${(50 + normY * 25).toFixed(1)}%`);
+            });
+            phoneStage.addEventListener('mouseleave', () => {
+                phone3dRig.style.transform =
+                    `rotateY(${REST_ROTATE_Y}deg) rotateX(${REST_ROTATE_X}deg) rotateZ(${REST_ROTATE_Z}deg)`;
+                phoneSheen.style.setProperty('--glare-x', '28%');
+                phoneSheen.style.setProperty('--glare-y', '22%');
+            });
+
+            // 2. Email-Only Newsletter Form Handling
+            const form = document.getElementById('newsletter-form');
+            const emailInput = document.getElementById('waitlist-email');
+            const feedback = document.getElementById('newsletter-feedback');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+
+                feedback.classList.remove('hidden');
+                if (!email || !email.includes('@')) {
+                    feedback.className = 'mt-4 pt-3.5 border-t border-gray-100 text-sm font-medium text-red-600';
+                    feedback.textContent = 'Please enter a valid email address.';
+                    return;
+                }
+
+                feedback.className = 'mt-4 pt-3.5 border-t border-gray-100 text-sm font-medium text-[#0B566F]';
+                feedback.textContent = `You're on the list! We'll notify ${email} as soon as the app launches for Android, iOS, and Web.`;
+                emailInput.value = '';
+            });
+
+            // 3. PT / EN Translation Toggle
+            let currentLang = 'en';
+            const i18n = {
+                pt: {
+                    badgeSoon: 'Em breve',
+                    navHome: 'Início',
+                    navPlatforms: 'Plataformas',
+                    navNotify: 'Receber aviso',
+                    headerCta: 'Avise-me no lançamento',
+                    eyebrow: "Chabrousa: Seu espaço virtual de estudos judaicos",
+                    heroTitle: 'Aprofunde seu conhecimento da Torá no celular e na web em breve',
+                    heroSubtitle: 'Estamos finalizando a experiência completa de <strong>shiurim diários</strong>, raciocínio talmúdico estruturado, Halachá prática e Hashkafá. O aplicativo estará disponível em breve para <strong>Android</strong>, <strong>iOS</strong> e <strong>Web</strong>.',
+                    btnNotify: 'Quero ser avisado',
+                    btnPreview: 'Explorar telas no celular',
+                    platAndroidSub: 'Em breve • Google Play',
+                    platIosSub: 'Em breve • App Store',
+                    platWebSub: 'Em breve • Navegador',
+                    phoneBadgeLive: 'Interativo',
+                    phoneCardTitle: 'Aprofunde seu conhecimento da Torá',
+                    phoneCardSub: 'Toque em um shiur abaixo para testar a experiência:',
+                    phoneAskBtn: 'Fazer uma pergunta',
+                    phoneCatalogLabel: 'Catálogo de Shiurim',
+                    phoneTapHint: 'Toque para ouvir',
+                    phoneSyncHeader: 'Sincronização Total',
+                    phoneCloudTitle: 'Uma conta, todos os dispositivos',
+                    phoneCloudSub: 'Seu progresso salvo automaticamente na nuvem.',
+                    tabSplash: 'Splash',
+                    tabStudy: 'Estudos',
+                    tabApps: 'Apps',
+                    bannerTitle: 'Quer saber quando lançarmos para Android, iOS e Web?',
+                    bannerSubtitle: 'Cadastre seu e-mail para receber o aviso assim que o aplicativo estiver disponível.',
+                    bannerBtn: 'Notificar-me',
+                    footerTag: 'Em breve para Android, iOS e Web.'
+                },
+                en: {
+                    badgeSoon: 'Coming soon',
+                    navHome: 'Home',
+                    navPlatforms: 'Platforms',
+                    navNotify: 'Get notified',
+                    headerCta: 'Notify me at launch',
+                    eyebrow: "Chabrousa: Your virtual space for Jewish study",
+                    heroTitle: 'Deepen your Torah learning on mobile and web soon',
+                    heroSubtitle: 'We are putting the finishing touches on <strong>daily shiurim</strong>, structured Talmudic reasoning, practical Halachah, and Hashkafah. Coming soon to <strong>Android</strong>, <strong>iOS</strong>, and <strong>Web</strong>.',
+                    btnNotify: 'Notify me',
+                    btnPreview: 'Cycle phone screens',
+                    platAndroidSub: 'Coming soon • Google Play',
+                    platIosSub: 'Coming soon • App Store',
+                    platWebSub: 'Coming soon • Web Browser',
+                    phoneBadgeLive: 'Interactive',
+                    phoneCardTitle: 'Deepen your Torah learning',
+                    phoneCardSub: 'Tap a shiur below to preview the experience:',
+                    phoneAskBtn: 'Ask a question',
+                    phoneCatalogLabel: 'Shiurim Catalog',
+                    phoneTapHint: 'Tap to listen',
+                    phoneSyncHeader: 'Full Sync',
+                    phoneCloudTitle: 'One account, every device',
+                    phoneCloudSub: 'Your study progress saved automatically in the cloud.',
+                    tabSplash: 'Splash',
+                    tabStudy: 'Study',
+                    tabApps: 'Apps',
+                    bannerTitle: 'Want to know when we launch for Android, iOS, and Web?',
+                    bannerSubtitle: 'Enter your email to get notified as soon as the app goes live.',
+                    bannerBtn: 'Notify me',
+                    footerTag: 'Coming soon for Android, iOS, and Web.'
+                }
+            };
+
+            // English is the sole site language; apply it once at startup.
+            document.documentElement.lang = 'en';
+            const dict = i18n.en;
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.dataset.i18n;
+                if (dict[key]) el.innerHTML = dict[key];
+            });
+        });
+    </script>
+</body>
+</html>
